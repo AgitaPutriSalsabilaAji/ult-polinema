@@ -182,7 +182,7 @@
 
                     <div class="col-md-6">
                         <label for="tautan_eksternal" class="form-label fw-semibold">
-                            Tautan Eksternal
+                            URL Website Eksternal
                         </label>
 
                         <input type="url"

@@ -425,6 +425,7 @@ class LayananController extends Controller
             'estimasi' => $layananDatabase->estimasi_waktu,
             'tarif' => $layananDatabase->tarif,
             'jam' => $layananDatabase->jam_operasional,
+            'tautan_eksternal' => $layananDatabase->tautan_eksternal,
         ];
 
         return view('user.layanan.detail_layanan', compact('layanan', 'bagian'));

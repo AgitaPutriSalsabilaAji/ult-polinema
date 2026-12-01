@@ -156,6 +156,19 @@
                     ◉ &nbsp; Hubungi via WhatsApp
                 </a>
 
+                @if (filled($layanan['tautan_eksternal']))
+                    <a href="{{ $layanan['tautan_eksternal'] }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="website-button">
+                        <span class="website-button__label">
+                            <i class="bi bi-globe2" aria-hidden="true"></i>
+                            Buka Website {{ $layanan['nama'] }}
+                        </span>
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                @endif
+
             </div>
 
         </aside>

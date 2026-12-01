@@ -85,7 +85,7 @@
                         </tr>
 
                         <tr>
-                            <th>Tautan Eksternal</th>
+                            <th>URL Website Eksternal</th>
                             <td>
                                 @if($layanan->tautan_eksternal)
                                     <a href="{{ $layanan->tautan_eksternal }}"

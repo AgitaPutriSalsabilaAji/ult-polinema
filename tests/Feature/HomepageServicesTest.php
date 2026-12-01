@@ -30,6 +30,7 @@ class HomepageServicesTest extends TestCase
             $table->string('tarif')->nullable();
             $table->string('jam_operasional')->nullable();
             $table->string('status')->default('aktif');
+            $table->string('tautan_eksternal')->nullable();
         });
 
         Schema::create('bagian_layanan', function (Blueprint $table) {
@@ -450,6 +451,54 @@ class HomepageServicesTest extends TestCase
         $this->get($formUrl)
             ->assertRedirect(route('user.login'))
             ->assertSessionHas('url.intended', $formUrl);
+    }
+
+    public function test_service_detail_shows_each_saved_website_url_and_hides_empty_urls(): void
+    {
+        $serviceAId = $this->createService('Layanan A', 'Unit Akademik', [
+            'tautan_eksternal' => 'https://layanan-a.example.edu',
+        ]);
+        $serviceBId = $this->createService('Layanan B', 'Unit Keuangan', [
+            'tautan_eksternal' => 'https://layanan-b.example.edu',
+        ]);
+        $serviceWithoutWebsiteId = $this->createService(
+            'Layanan Tanpa Website',
+            'Unit Humas dan Kerjasama'
+        );
+
+        foreach ([
+            $serviceAId => [
+                'url' => 'https://layanan-a.example.edu',
+                'name' => 'Layanan A',
+            ],
+            $serviceBId => [
+                'url' => 'https://layanan-b.example.edu',
+                'name' => 'Layanan B',
+            ],
+        ] as $serviceId => $website) {
+            $response = $this->withoutVite()
+                ->get(route('layanan.detail', ['slug' => $serviceId]))
+                ->assertOk()
+                ->assertSee('Buka Website '.$website['name'])
+                ->assertSee('href="'.$website['url'].'"', false)
+                ->assertSee('target="_blank"', false)
+                ->assertSee('rel="noopener noreferrer"', false)
+                ->assertSee('class="website-button"', false)
+                ->assertSee('bi-globe2', false)
+                ->assertSee('bi-box-arrow-up-right', false);
+
+            $html = $response->getContent();
+
+            $this->assertLessThan(
+                strpos($html, 'class="website-button"'),
+                strpos($html, 'class="whatsapp-button"')
+            );
+        }
+
+        $this->withoutVite()
+            ->get(route('layanan.detail', ['slug' => $serviceWithoutWebsiteId]))
+            ->assertOk()
+            ->assertDontSee('class="website-button"', false);
     }
 
     public function test_service_list_uses_database_search_unit_filter_and_saved_images(): void
