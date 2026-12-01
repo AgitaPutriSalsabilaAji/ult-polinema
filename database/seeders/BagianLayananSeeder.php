@@ -562,7 +562,9 @@ class BagianLayananSeeder extends Seeder
                     'id' => 53,
                     'id_layanan' => 1,
                     'judul_bagian' => 'Persyaratan Pengajuan',
-                    'konten' => 'Perangkat internet; form konsultasi bila diperlukan; data instansi, jumlah peserta (maksimal 280), tanggal dan pilihan waktu; E-Ticket.',
+                    'konten' => '1. Data instansi, 
+                    2. Jumlah peserta (maksimal 280), 
+                    3. Tanggal dan pilihan waktu ',
                     'gambar_pendukung' => null,
                     'urutan_bagian' => 2,
                     'dibuat_pada' => $sekarang,
@@ -572,11 +574,9 @@ class BagianLayananSeeder extends Seeder
                     'id_layanan' => 1,
                     'judul_bagian' => 'Prosedur Pelayanan',
                     'konten' => '1. Pemohon membaca detail layanan dan mengajukan konsultasi bila diperlukan.
-2. Mengisi form kunjungan berisi instansi, jumlah peserta (maksimal 280), tanggal, dan pilihan waktu 09.00 atau 13.00.
-3. Admin ULT memverifikasi dan mendisposisikan ke Humas.
-4. Humas mengecek jadwal, tempat, dan narasumber serta mengonfirmasi.
-5. Surat balasan disusun dan ditandatangani Wadir IV.
-6. Pemohon melakukan tracking tiket dan memberi rating.',
+2. Mengirimkan dokumen kunjungan berisi data instansi, jumlah peserta (maksimal 280), tanggal, dan pilihan waktu 09.00 atau 13.00.
+4. Proses verifikasi jadwal, tempat, waktu oleh Tim Humas.
+5. Menunggu disposisi pimpinan (Jika di disetujui maka proses akan dilanjutkan dan apabila tidak disetujui atau ruangan tidak tersedia maka bisa reschedule tanggal kegiatan). ',
                     'gambar_pendukung' => null,
                     'urutan_bagian' => 3,
                     'dibuat_pada' => $sekarang,
@@ -594,7 +594,7 @@ class BagianLayananSeeder extends Seeder
                     'id' => 56,
                     'id_layanan' => 2,
                     'judul_bagian' => 'Persyaratan Pengajuan',
-                    'konten' => 'Perangkat internet; proposal Edufair (nama acara, tanggal, lokasi, dan ketentuan partisipasi); E-Ticket.',
+                    'konten' => 'Dokumen Proposal Edufair (nama acara, tanggal, lokasi, dan ketentuan partisipasi)',
                     'gambar_pendukung' => null,
                     'urutan_bagian' => 2,
                     'dibuat_pada' => $sekarang,
@@ -604,11 +604,9 @@ class BagianLayananSeeder extends Seeder
                     'id_layanan' => 2,
                     'judul_bagian' => 'Prosedur Pelayanan',
                     'konten' => '1. Pemohon membaca informasi layanan.
-                    2. Menyerahkan proposal Edufair berisi nama acara, tanggal, lokasi, dan ketentuan partisipasi melalui ULT.
-                    3. Admin ULT memverifikasi dan mendisposisikan ke Humas.
-                    4. Humas meneruskan proposal kepada pimpinan untuk ditinjau dan mendapat disposisi persetujuan.
-                    5. Humas berpartisipasi sesuai persetujuan dan tiket diperbarui.
-                    6. Pemohon melakukan tracking dan memberi rating.',
+                    2. Menyerahkan proposal Edufair berisi nama acara, tanggal, lokasi, dan ketentuan partisipasi.
+                    3. Humas meneruskan proposal kepada pimpinan untuk ditinjau dan mendapat disposisi persetujuan.
+                    4. Humas berpartisipasi sesuai persetujuan.',
                     'gambar_pendukung' => null,
                     'urutan_bagian' => 3,
                     'dibuat_pada' => $sekarang,
@@ -626,7 +624,7 @@ class BagianLayananSeeder extends Seeder
                     'id' => 59,
                     'id_layanan' => 3,
                     'judul_bagian' => 'Persyaratan Pengajuan',
-                    'konten' => 'Perangkat internet; form pengajuan berisi nama kegiatan, tanggal dan jam, lokasi, serta jenis dokumentasi; E-Ticket.',
+                    'konten' => 'Dokumen pengajuan berisi nama kegiatan, tanggal dan jam, lokasi, serta jenis dokumentasi',
                     'gambar_pendukung' => null,
                     'urutan_bagian' => 2,
                     'dibuat_pada' => $sekarang,
@@ -636,11 +634,9 @@ class BagianLayananSeeder extends Seeder
                     'id_layanan' => 3,
                     'judul_bagian' => 'Prosedur Pelayanan',
                     'konten' => '1. Pemohon membaca detail layanan.
-2. Mengisi form yang berisi nama kegiatan, tanggal dan jam, lokasi, serta jenis dokumentasi.
-3. Admin ULT memverifikasi dan mendisposisikan ke Humas.
-4. Humas menugaskan tim liputan.
-5. Tim melakukan liputan, menyusun dokumentasi, dan mempublikasikan melalui website/media sosial.
-6. Status tiket diperbarui; pemohon melakukan tracking dan memberi rating.',
+2. Mengirimkan dokumen pengajuan yang berisi nama kegiatan, tanggal dan jam, lokasi, serta jenis dokumentasi.
+3. Humas menugaskan tim liputan.
+4. Tim melakukan liputan, menyusun dokumentasi, dan mempublikasikan melalui website/media sosial',
                     'gambar_pendukung' => null,
                     'urutan_bagian' => 3,
                     'dibuat_pada' => $sekarang,
@@ -658,7 +654,7 @@ class BagianLayananSeeder extends Seeder
                     'id' => 62,
                     'id_layanan' => 4,
                     'judul_bagian' => 'Persyaratan Pengajuan',
-                    'konten' => 'Perangkat internet; form konsultasi jika memerlukan penjelasan tambahan; E-Ticket konsultasi.',
+                    'konten' => 'Perangkat internet; form konsultasi jika memerlukan penjelasan tambahan.',
                     'gambar_pendukung' => null,
                     'urutan_bagian' => 2,
                     'dibuat_pada' => $sekarang,
@@ -808,7 +804,7 @@ class BagianLayananSeeder extends Seeder
                     'id' => 77,
                     'id_layanan' => 26,
                     'judul_bagian' => 'Persyaratan Pengajuan',
-                    'konten' => 'Tidak ada dokumen pengajuan khusus; persyaratan mengikuti program atau kegiatan masing-masing.',
+                    'konten' => 'Tidak ada dokumen pengajuan khusus, persyaratan mengikuti program atau kegiatan masing-masing.',
                     'gambar_pendukung' => null,
                     'urutan_bagian' => 2,
                     'dibuat_pada' => $sekarang,
@@ -821,7 +817,7 @@ class BagianLayananSeeder extends Seeder
                     1. Mahasiswa Berprestasi (Pilmapres) dan fasilitasi kompetisi.
                     2. Pengembangan soft skill melalui SKKM.
                     3. Pengembangan kepemimpinan melalui LDK, LKMM, dan organisasi.
-                    4. Program Kreativitas Mahasiswa (PKM), pendampingan PKM Center/UKM PP, bimbingan proposal, dan dukungan dosen.',
+                    4. Program Kreativitas Mahasiswa (PKM)',
                     'gambar_pendukung' => null,
                     'urutan_bagian' => 3,
                     'dibuat_pada' => $sekarang,
