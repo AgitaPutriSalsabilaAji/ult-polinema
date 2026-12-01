@@ -186,6 +186,46 @@ class DetailPengajuanTest extends TestCase
         ]);
     }
 
+    #[DataProvider('invalidRatingComments')]
+    public function test_rating_comment_must_contain_at_least_one_letter(string $comment): void
+    {
+        [$user, $pemohon, $layanan] = $this->createApplicantAndService();
+        $pengajuan = $this->createTestApplication($pemohon, $layanan);
+
+        $this->actingAs($user)
+            ->from(route('pengajuan.detail', ['nomorTiket' => $pengajuan->nomor_tiket]))
+            ->post(route('pengajuan.rating.store', ['nomorTiket' => $pengajuan->nomor_tiket]), [
+                'rating' => 5,
+                'komentar' => $comment,
+            ])
+            ->assertRedirect(route('pengajuan.detail', ['nomorTiket' => $pengajuan->nomor_tiket]))
+            ->assertSessionHasErrors('komentar');
+
+        $this->assertDatabaseMissing('rating_layanan', [
+            'id_pengajuan' => $pengajuan->id,
+        ]);
+    }
+
+    public function test_rating_comment_can_contain_letters_with_numbers_and_punctuation(): void
+    {
+        [$user, $pemohon, $layanan] = $this->createApplicantAndService();
+        $pengajuan = $this->createTestApplication($pemohon, $layanan);
+
+        $this->actingAs($user)
+            ->post(route('pengajuan.rating.store', ['nomorTiket' => $pengajuan->nomor_tiket]), [
+                'rating' => 5,
+                'komentar' => 'Pelayanan 10/10!',
+            ])
+            ->assertRedirect(route('pengajuan.detail', ['nomorTiket' => $pengajuan->nomor_tiket]))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('rating_layanan', [
+            'id_pengajuan' => $pengajuan->id,
+            'rating' => 5,
+            'komentar' => 'Pelayanan 10/10!',
+        ]);
+    }
+
     /**
      * @return array<string, array{string}>
      */
@@ -194,6 +234,19 @@ class DetailPengajuanTest extends TestCase
         return [
             'completed' => ['selesai'],
             'rejected' => ['ditolak'],
+        ];
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidRatingComments(): array
+    {
+        return [
+            'numbers' => ['12345'],
+            'symbols' => ['!!!'],
+            'punctuation' => ['.,?!'],
+            'spaces' => ['   '],
         ];
     }
 

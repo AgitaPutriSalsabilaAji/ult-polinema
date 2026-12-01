@@ -42,16 +42,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 resetStarsToSelection();
             });
 
-            starOption.addEventListener('focusin', () => {
-                updateStarVisualState(starValue);
-            });
-
-            starOption.addEventListener('focusout', () => {
-                resetStarsToSelection();
-            });
-
             input?.addEventListener('change', () => {
                 updateStarVisualState(starValue);
+            });
+
+            input?.addEventListener('invalid', (event) => {
+                event.preventDefault();
+                input.blur();
+                resetStarsToSelection();
+                document.getElementById('pantau-status-link')?.click();
             });
         });
 
@@ -60,15 +59,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const ratingKomentar = document.getElementById('rating-komentar');
     const ratingCounter = document.getElementById('rating-character-count');
+    const ratingKomentarError = document.getElementById('rating-komentar-error');
 
     if (ratingKomentar && ratingCounter) {
         const updateRatingCounter = () => {
             ratingCounter.textContent = `${ratingKomentar.value.length}/500`;
         };
 
-        ratingKomentar.addEventListener('input', updateRatingCounter);
+        ratingKomentar.addEventListener('input', () => {
+            updateRatingCounter();
+
+            if (ratingKomentarError && /\p{L}/u.test(ratingKomentar.value)) {
+                ratingKomentarError.hidden = true;
+            }
+        });
 
         updateRatingCounter();
+    }
+
+    if (ratingForm && ratingKomentar && ratingKomentarError) {
+        ratingForm.addEventListener('submit', (event) => {
+            if (! /\p{L}/u.test(ratingKomentar.value)) {
+                event.preventDefault();
+                ratingKomentarError.hidden = false;
+                ratingKomentar.focus();
+            } else {
+                ratingKomentarError.hidden = true;
+            }
+        });
     }
 
     const fileInput = document.querySelector('#dp-message-file');
@@ -116,4 +134,48 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    const pantauStatusLink = document.getElementById('pantau-status-link');
+
+    const showRatingWarning = () => {
+        const modalElement = document.getElementById('rating-required-modal');
+
+        if (typeof window.Swal !== 'undefined') {
+            window.Swal.fire({
+                icon: 'warning',
+                title: 'Penilaian Belum Diisi!',
+                text: 'Mohon isi penilaian dan saran terlebih dahulu sebelum melanjutkan ke halaman Cek Status. Penilaian Anda membantu kami meningkatkan kualitas pelayanan.',
+                confirmButtonText: 'Isi Penilaian',
+                confirmButtonColor: '#302474',
+                iconColor: '#f4b640',
+                customClass: {
+                    icon: 'rating-required-swal-icon'
+                }
+            });
+        } else if (modalElement && typeof window.bootstrap !== 'undefined') {
+            window.bootstrap.Modal.getOrCreateInstance(modalElement).show();
+        }
+    };
+
+    if (pantauStatusLink) {
+        pantauStatusLink.addEventListener('click', (event) => {
+            if (pantauStatusLink.dataset.ratingRequired !== 'true') {
+                return;
+            }
+
+            event.preventDefault();
+            showRatingWarning();
+
+            const selectedRating = ratingForm?.querySelector('input[name="rating"]:checked');
+
+            if (! selectedRating) {
+                ratingForm?.querySelector('input[name="rating"]')?.blur?.();
+            } else if (! document.getElementById('rating-komentar')?.value.trim()) {
+                document.getElementById('rating-komentar')?.focus();
+            }
+        });
+
+        if (pantauStatusLink.dataset.sessionWarning === 'true') {
+            showRatingWarning();
+        }
+    }
 });

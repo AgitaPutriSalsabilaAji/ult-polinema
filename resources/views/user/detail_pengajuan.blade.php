@@ -197,7 +197,13 @@
                         </section>
 
                         <div class="dp-status-link-row">
-                            <a class="dp-button dp-button--purple" href="{{ route('cek-status', ['ticket' => $pengajuan->nomor_tiket]) }}">
+                            <a
+                                class="dp-button dp-button--purple"
+                                id="pantau-status-link"
+                                data-rating-required="{{ $ratingUlasan ? 'false' : 'true' }}"
+                                data-session-warning="{{ session('rating_required') ? 'true' : 'false' }}"
+                                href="{{ route('cek-status', ['ticket' => $pengajuan->nomor_tiket]) }}"
+                            >
                                 <i class="bi bi-arrow-repeat" aria-hidden="true"></i>Pantau Status
                             </a>
                         </div>
@@ -263,6 +269,10 @@
                                         <small id="rating-character-count">0/500</small>
                                     </div>
 
+                                    <small id="rating-komentar-error" class="dp-form-error" aria-live="polite" hidden>
+                                        Saran harus mengandung huruf dan tidak boleh hanya berupa angka atau tanda baca.
+                                    </small>
+
                                     @error('komentar')
                                         <small class="dp-form-error">{{ $message }}</small>
                                     @enderror
@@ -283,5 +293,20 @@
 
     @include('user.footer')
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <div class="modal fade" id="rating-required-modal" tabindex="-1" aria-labelledby="rating-required-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rating-required-modal__content">
+                <div class="modal-body text-center rating-required-modal__body">
+                    <div class="rating-required-modal__icon" aria-hidden="true">
+                        <i class="bi bi-star-fill"></i>
+                    </div>
+                    <h3 id="rating-required-modal-title">Penilaian Belum Diisi!</h3>
+                    <p>Mohon isi penilaian dan saran terlebih dahulu sebelum melanjutkan ke halaman Cek Status. Penilaian Anda membantu kami meningkatkan kualitas pelayanan.</p>
+                    <button type="button" class="btn rating-required-modal__button" data-bs-dismiss="modal">Isi Penilaian</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

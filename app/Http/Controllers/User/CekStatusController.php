@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Pengajuan;
 use App\Models\Pengguna;
+use App\Models\RatingLayanan;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -91,11 +92,25 @@ class CekStatusController extends Controller
             $pengajuan = $query->first();
 
             if ($pengajuan) {
+                $ratingTersimpan = RatingLayanan::query()
+                    ->where('id_pengajuan', $pengajuan->id)
+                    ->where('id_pengguna', $pemohon?->id)
+                    ->whereBetween('rating', [1, 5])
+                    ->whereNotNull('komentar')
+                    ->whereRaw("TRIM(komentar) <> ''")
+                    ->exists();
+
+                if (! $ratingTersimpan) {
+                    return redirect()
+                        ->route('pengajuan.detail', ['nomorTiket' => $ticket])
+                        ->with('rating_required', true);
+                }
+
                 $riwayat = DB::table('riwayat_pengajuan')
                     ->where('id_pengajuan', $pengajuan->id)
                     ->orderBy('dibuat_pada', 'asc')
                     ->get();
-              } else {
+            } else {
                 $error = 'Nomor E-Tiket tidak ditemukan atau tidak terdaftar pada akun Anda.';
             }
         } // Penutup if ($ticket !== '')
