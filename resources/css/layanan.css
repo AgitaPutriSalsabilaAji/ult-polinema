@@ -515,7 +515,9 @@ body {
     min-width: 0;
 }
 
-/* Accordion */
+/* ========================================
+   ACCORDION
+======================================== */
 
 .detail-page .service-information-accordion {
     margin-bottom: 30px;
@@ -570,19 +572,188 @@ body {
     line-height: 1.75;
 }
 
+/* ========================================
+   SERVICE SECTION CONTENT - QUILL
+======================================== */
+
 .detail-page .service-section-content {
-    overflow-wrap: anywhere;
-    white-space: pre-line;
+    display: block;
+    width: 100%;
+    color: var(--layanan-muted);
+    font-size: 13px;
+    line-height: 1.75;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    white-space: normal;
 }
 
-.detail-page .service-section-image {
+/* Paragraf */
+
+.detail-page .service-section-content p {
+    display: block;
+    margin: 0 0 12px;
+    line-height: 1.75;
+}
+
+.detail-page .service-section-content p:last-child {
+    margin-bottom: 0;
+}
+
+/* Numbering */
+
+.detail-page .service-section-content ol {
+    display: block !important;
+    list-style-type: decimal !important;
+    list-style-position: outside !important;
+    margin: 12px 0 18px !important;
+    padding-left: 32px !important;
+    counter-reset: none;
+}
+
+/* Bullet */
+
+.detail-page .service-section-content ul {
+    display: block !important;
+    list-style-type: disc !important;
+    list-style-position: outside !important;
+    margin: 12px 0 18px !important;
+    padding-left: 32px !important;
+}
+
+/* List Item */
+
+.detail-page .service-section-content li {
+    display: list-item !important;
+    margin-bottom: 8px;
+    padding-left: 4px;
+    line-height: 1.8;
+}
+
+/* Warna nomor */
+
+.detail-page .service-section-content ol li::marker {
+    color: var(--layanan-purple);
+    font-weight: 700;
+}
+
+/* Warna bullet */
+
+.detail-page .service-section-content ul li::marker {
+    color: var(--layanan-orange);
+}
+
+/* Nested List */
+
+.detail-page .service-section-content ol ol {
+    list-style-type: lower-alpha !important;
+}
+
+.detail-page .service-section-content ol ol ol {
+    list-style-type: lower-roman !important;
+}
+
+.detail-page .service-section-content ul ul {
+    list-style-type: circle !important;
+}
+
+.detail-page .service-section-content ul ul ul {
+    list-style-type: square !important;
+}
+
+/* Quill UI */
+
+.detail-page .service-section-content .ql-ui {
+    display: none !important;
+}
+
+/* Text Formatting */
+
+.detail-page .service-section-content strong,
+.detail-page .service-section-content b {
+    color: var(--layanan-dark);
+    font-weight: 700;
+}
+
+.detail-page .service-section-content em,
+.detail-page .service-section-content i {
+    font-style: italic;
+}
+
+.detail-page .service-section-content u {
+    text-decoration: underline;
+}
+
+.detail-page .service-section-content s {
+    text-decoration: line-through;
+}
+
+/* Links */
+
+.detail-page .service-section-content a {
+    color: var(--layanan-purple);
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+/* Headings */
+
+.detail-page .service-section-content h1,
+.detail-page .service-section-content h2,
+.detail-page .service-section-content h3,
+.detail-page .service-section-content h4 {
+    margin: 16px 0 10px;
+    color: var(--layanan-dark);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+/* Blockquote */
+
+.detail-page .service-section-content blockquote {
+    margin: 12px 0;
+    padding: 10px 14px;
+    color: var(--layanan-muted);
+    background: #f5f6fa;
+    border-left: 3px solid var(--layanan-orange);
+    border-radius: 4px;
+}
+
+/* Images */
+
+.detail-page .service-section-content img {
     display: block;
     max-width: 100%;
     height: auto;
-    object-fit: contain;
+    margin: 12px 0;
+    border-radius: 8px;
 }
 
-/* Detail Sections */
+/* Tables */
+
+.detail-page .service-section-content table {
+    width: 100%;
+    margin: 12px 0;
+    border-collapse: collapse;
+}
+
+.detail-page .service-section-content th,
+.detail-page .service-section-content td {
+    padding: 9px 10px;
+    border: 1px solid #e8e8ed;
+    text-align: left;
+    vertical-align: top;
+}
+
+.detail-page .service-section-content th {
+    color: var(--layanan-dark);
+    background: #f5f6fa;
+    font-weight: 700;
+}
+
+/* ========================================
+   DETAIL SECTIONS
+======================================== */
 
 .detail-page .detail-section {
     margin-bottom: 30px;
@@ -605,7 +776,9 @@ body {
     line-height: 1.7;
 }
 
-/* Requirements */
+/* ========================================
+   REQUIREMENTS
+======================================== */
 
 .detail-page .requirement-list {
     display: grid;
@@ -636,7 +809,9 @@ body {
     line-height: 1.5;
 }
 
-/* Procedure */
+/* ========================================
+   PROCEDURE
+======================================== */
 
 .detail-page .procedure-grid {
     display: grid;
@@ -669,7 +844,9 @@ body {
     line-height: 1.5;
 }
 
-/* Document Table */
+/* ========================================
+   DOCUMENT TABLE
+======================================== */
 
 .detail-page .document-table-wrap {
     overflow-x: auto;
@@ -714,7 +891,9 @@ body {
     background: #fff0f0;
 }
 
-/* Information Card */
+/* ========================================
+   INFORMATION CARD
+======================================== */
 
 .detail-page .information-card {
     padding: 20px;
@@ -760,7 +939,9 @@ body {
     color: #07976d;
 }
 
-/* Buttons */
+/* ========================================
+   BUTTONS
+======================================== */
 
 .detail-page .apply-button,
 .detail-page .back-button,
@@ -771,12 +952,18 @@ body {
     font-weight: 700;
     text-align: center;
     border-radius: 9px;
+    transition: all 0.2s ease;
 }
 
 .detail-page .apply-button {
     margin-top: 20px;
     color: #fff;
     background: var(--layanan-orange);
+}
+
+.detail-page .apply-button:hover {
+    color: #fff;
+    background: #ed8b00;
 }
 
 .detail-page button.apply-button {
@@ -790,6 +977,11 @@ body {
     margin-top: 8px;
     color: var(--layanan-dark);
     background: #fff;
+}
+
+.detail-page .back-button:hover {
+    color: var(--layanan-purple);
+    background: #eeedf6;
 }
 
 .detail-page .help-card {
@@ -811,6 +1003,11 @@ body {
     display: inline-block;
     color: #fff;
     background: #16c765;
+}
+
+.detail-page .whatsapp-button:hover {
+    color: #fff;
+    background: #0fac56;
 }
 
 /* ========================================
@@ -895,5 +1092,19 @@ body {
     .detail-page .detail-content {
         padding-right: 18px;
         padding-left: 18px;
+    }
+
+    .detail-page .service-section-content {
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .detail-page .service-section-content ol,
+    .detail-page .service-section-content ul {
+        padding-left: 25px !important;
+    }
+
+    .detail-page .service-section-content li {
+        margin-bottom: 6px;
     }
 }
