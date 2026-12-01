@@ -928,12 +928,13 @@ class LayananController extends Controller
 
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
-            'komentar' => ['required', 'string', 'max:500'],
+            'komentar' => ['required', 'string', 'max:500', 'regex:/\p{L}/u'],
         ], [
             'rating.required' => 'Silakan pilih rating bintang terlebih dahulu.',
             'rating.between' => 'Rating harus dipilih antara 1 sampai 5 bintang.',
             'komentar.required' => 'Saran dan pendapat wajib diisi.',
             'komentar.max' => 'Saran dan pendapat maksimal 500 karakter.',
+            'komentar.regex' => 'Saran harus mengandung huruf dan tidak boleh hanya berupa angka atau tanda baca.',
         ]);
 
         RatingLayanan::query()->updateOrCreate(

@@ -5,6 +5,7 @@ namespace Tests\Feature\User;
 use App\Models\Layanan;
 use App\Models\Pengajuan;
 use App\Models\Pengguna;
+use App\Models\RatingLayanan;
 use App\Models\RiwayatPengajuan;
 use App\Models\Unit;
 use App\Models\User;
@@ -150,6 +151,40 @@ class CekStatusTest extends TestCase
             ->assertDontSee('Informasi Pengajuan')
             ->assertDontSee($otherTicket->nomor_tiket)
             ->assertSee($ownedTicket->nomor_tiket);
+    }
+
+    public function test_direct_status_access_requires_saved_rating_and_comment(): void
+    {
+        [$user, $pemohon] = $this->createApplicant('rating-required@example.test');
+        [$unit, $service] = $this->createService('Akademik', 'Layanan Penilaian');
+        $ticket = $this->createTestApplication(
+            $pemohon,
+            $service,
+            $unit,
+            'ULT-2026-000128',
+            'diproses',
+            '2026-02-24 09:00:00'
+        );
+
+        $this->actingAs($user)
+            ->get(route('cek-status', ['ticket' => $ticket->nomor_tiket]))
+            ->assertRedirect(route('pengajuan.detail', ['nomorTiket' => $ticket->nomor_tiket]))
+            ->assertSessionHas('rating_required', true);
+
+        RatingLayanan::query()->create([
+            'id_pengajuan' => $ticket->id,
+            'id_pengguna' => $pemohon->id,
+            'id_layanan' => $service->id,
+            'rating' => 5,
+            'komentar' => 'Pelayanannya sangat membantu.',
+            'dibuat_pada' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('cek-status', ['ticket' => $ticket->nomor_tiket]))
+            ->assertOk()
+            ->assertSee('Informasi Pengajuan')
+            ->assertSee($ticket->nomor_tiket);
     }
 
     /**
