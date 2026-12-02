@@ -276,6 +276,7 @@ class LayananController extends Controller
             'jam_operasional' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
             'tautan_eksternal' => ['nullable', 'url', 'max:255'],
+            'link_wa' => ['nullable', 'string', 'max:20'],
 
             'bagian' => ['required', 'array', 'min:1'],
             'bagian.*.id' => [
@@ -310,6 +311,7 @@ class LayananController extends Controller
             'jam_operasional' => $data['jam_operasional'] ?? null,
             'status' => $data['status'],
             'tautan_eksternal' => $data['tautan_eksternal'] ?? null,
+            'link_wa' => $data['link_wa'] ?? null,
         ];
     }
 

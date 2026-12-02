@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('jam_operasional', 100)->default('Senin - Jumat, 08.00 - 16.00 WIB');
             $table->string('status', 20)->default('aktif');
             $table->string('tautan_eksternal')->nullable();
+            $table->string('link_wa', 20)->nullable();
             $table->timestamp('dibuat_pada')->nullable()->useCurrent();
             $table->timestamp('diperbarui_pada')->useCurrentOnUpdate()->nullable()->useCurrent();
         });

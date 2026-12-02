@@ -3,7 +3,7 @@
         <div class="row g-4">
             <div class="col-lg-4 col-md-6 ult-footer__about">
                 <a class="ult-footer__brand" href="{{ route('beranda') }}">
-                    <img src="{{ asset('images/logo polinema.png') }}" alt="Logo Politeknik Negeri Malang">
+                    <img src="{{ asset('images/polinema-logo.png') }}" alt="Logo Politeknik Negeri Malang">
                     <span>
                         <strong>UNIT LAYANAN TERPADU</strong>
                         <small>Politeknik Negeri Malang</small>
