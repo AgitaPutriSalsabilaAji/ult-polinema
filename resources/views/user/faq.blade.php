@@ -6,7 +6,10 @@
     <meta name="description" content="Pertanyaan dan jawaban seputar layanan ULT Polinema.">
     <title>FAQ | Unit Layanan Terpadu Polinema</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    @vite('resources/css/faq.css')
+    @vite([
+    'resources/css/faq.css',
+    'resources/js/faq.js'
+    ])
 </head>
 <body class="faq-page">
 @include('user.navbar', ['theme' => 'light', 'active' => 'faq', 'sticky' => true])

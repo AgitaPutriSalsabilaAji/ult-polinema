@@ -17,8 +17,21 @@
 }
 
 html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     scroll-padding-top: 82px;
+}
+
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+    overflow: hidden;
 }
 
 body {
@@ -737,5 +750,36 @@ a {
     .faq-accordion .accordion-button {
         font-size: 11px;
     }
+
+    /* =========================================
+   GSAP - WORD REVEAL
+========================================= */
+
+.gsap-word {
+    display: inline-block;
+    will-change: transform, opacity;
+}
+
+/* =========================================
+   MOTION - CARD INTERACTION
+========================================= */
+
+.service-link,
+.category-card,
+.step-card,
+.contact-card {
+    transform-origin: center center;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gsap-word,
+    .service-link,
+    .category-card,
+    .step-card,
+    .contact-card {
+        will-change: auto;
+    }
+}
 
 }
