@@ -51,23 +51,25 @@
                                  aria-labelledby="serviceSectionHeading{{ $section->id }}"
                                  data-bs-parent="#serviceInformationAccordion">
 
-                                <div class="accordion-body">
+                            <div class="accordion-body">
 
-                                    @if (
-                                        filled($section->gambar_pendukung) &&
-                                        \Illuminate\Support\Facades\Storage::disk('public')->exists($section->gambar_pendukung)
-                                    )
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($section->gambar_pendukung) }}"
-                                             alt="{{ $section->judul_bagian }}"
-                                             class="service-section-image img-fluid rounded mb-3"
-                                             loading="lazy">
-                                    @endif
-
-                                    <div class="service-section-content">
-                                        {!! $section->konten !!}
-                                    </div>
-
+                                {{-- Penjelasan / Isi Bagian --}}
+                                <div class="service-section-content">
+                                    {!! $section->konten !!}
                                 </div>
+
+                                {{-- Gambar Pendukung --}}
+                                @if (
+                                    filled($section->gambar_pendukung) &&
+                                    \Illuminate\Support\Facades\Storage::disk('public')->exists($section->gambar_pendukung)
+                                )
+                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($section->gambar_pendukung) }}"
+                                        alt="{{ $section->judul_bagian }}"
+                                        class="service-section-image img-fluid rounded mb-3"
+                                        loading="lazy">
+                                @endif
+
+                            </div>
                             </div>
                         </div>
                     @endforeach
@@ -149,12 +151,14 @@
                     Silakan hubungi helpdesk Bagian Kerja Sama &amp; Humas Polinema.
                 </p>
 
-                <a href="https://wa.me/6285117479099"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="whatsapp-button">
-                    ◉ &nbsp; Hubungi via WhatsApp
-                </a>
+                @if (filled($layanan['link_wa'] ?? null))
+                    <a href="https://wa.me/{{ preg_replace('/\D/', '', $layanan['link_wa']) }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="whatsapp-button">
+                        ◉ &nbsp; Hubungi via WhatsApp
+                    </a>
+                @endif
 
                 @if (filled($layanan['tautan_eksternal']))
                     <a href="{{ $layanan['tautan_eksternal'] }}"

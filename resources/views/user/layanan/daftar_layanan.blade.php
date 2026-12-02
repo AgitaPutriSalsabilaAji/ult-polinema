@@ -80,9 +80,6 @@
                     <div class="service-main">
                         <span class="service-number">{{ sprintf('%02d', ($services->firstItem() ?? 1) + $index) }}</span>
                         <div><h2>{{ $service['nama'] }}</h2><p>{{ $service['deskripsi'] }}</p></div>
-                        @if ($service['gambar'])
-                            <img class="service-image" src="{{ $service['gambar'] }}" alt="{{ $service['nama'] }}" loading="lazy">
-                        @endif
                     </div>
                     <div class="service-bottom">
                         <span class="unit-tag">Unit: {{ $service['unit'] }}</span>

@@ -74,142 +74,168 @@
             @method('PUT')
         @endif
 
-        {{-- INFORMASI DASAR --}}
-        <div class="card border-0 shadow-sm mb-4">
 
-            <div class="card-header bg-white py-3">
-                <h5 class="card-title fw-bold mb-0">
-                    Informasi Dasar
-                </h5>
+{{-- INFORMASI DASAR --}}
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title fw-bold mb-0">
+            Informasi Dasar
+        </h5>
+    </div>
+
+    <div class="card-body p-4">
+
+        <div class="row g-3">
+
+            {{-- BARIS 1 --}}
+            <div class="col-md-6">
+                <label for="nama_layanan" class="form-label fw-semibold">
+                    Nama Layanan <span class="text-danger">*</span>
+                </label>
+
+                <input type="text"
+                       id="nama_layanan"
+                       name="nama_layanan"
+                       class="form-control"
+                       maxlength="255"
+                       required
+                       value="{{ old('nama_layanan', $layanan->nama_layanan) }}"
+                       placeholder="Contoh: Pengurusan Kartu Tanda Mahasiswa">
             </div>
 
-            <div class="card-body p-4">
+            <div class="col-md-6">
+                <label for="id_unit" class="form-label fw-semibold">
+                    Unit Penanggung Jawab
+                    <span class="text-danger">*</span>
+                </label>
 
-                <div class="mb-3">
-                    <label for="nama_layanan" class="form-label fw-semibold">
-                        Nama Layanan <span class="text-danger">*</span>
-                    </label>
+                <select name="id_unit" id="id_unit"
+                        class="form-select" required>
+                    <option value="">Pilih Unit</option>
 
-                    <input type="text"
-                           id="nama_layanan"
-                           name="nama_layanan"
-                           class="form-control"
-                           maxlength="255"
-                           required
-                           value="{{ old('nama_layanan', $layanan->nama_layanan) }}"
-                           placeholder="Contoh: Pengurusan Kartu Tanda Mahasiswa">
-                </div>
-
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label for="id_unit" class="form-label fw-semibold">
-                            Unit Penanggung Jawab
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <select name="id_unit" id="id_unit"
-                                class="form-select" required>
-                            <option value="">Pilih Unit</option>
-
-                            @foreach($units as $unit)
-                                <option value="{{ $unit->id }}"
-                                    @selected(old('id_unit', $layanan->id_unit) == $unit->id)>
-                                    {{ $unit->nama_unit }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="estimasi_waktu" class="form-label fw-semibold">
-                            Estimasi Waktu <span class="text-danger">*</span>
-                        </label>
-
-                        <input type="text"
-                               id="estimasi_waktu"
-                               name="estimasi_waktu"
-                               class="form-control"
-                               required
-                               value="{{ old('estimasi_waktu', $layanan->estimasi_waktu) }}"
-                               placeholder="Contoh: 3 Hari Kerja">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="tarif" class="form-label fw-semibold">
-                            Tarif
-                        </label>
-
-                        <input type="text"
-                               id="tarif"
-                               name="tarif"
-                               class="form-control"
-                               value="{{ old('tarif', $layanan->tarif) }}"
-                               placeholder="Contoh: Gratis">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="jam_operasional" class="form-label fw-semibold">
-                            Jam Operasional
-                        </label>
-
-                        <input type="text"
-                               id="jam_operasional"
-                               name="jam_operasional"
-                               class="form-control"
-                               value="{{ old('jam_operasional', $layanan->jam_operasional) }}"
-                               placeholder="Senin–Jumat, 08.00–16.00">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="status" class="form-label fw-semibold">
-                            Status
-                        </label>
-
-                        <select name="status" id="status"
-                                class="form-select" required>
-                            <option value="aktif"
-                                @selected(old('status', $layanan->status ?: 'aktif') === 'aktif')>
-                                Aktif
-                            </option>
-
-                            <option value="nonaktif"
-                                @selected(old('status', $layanan->status) === 'nonaktif')>
-                                Nonaktif
-                            </option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="tautan_eksternal" class="form-label fw-semibold">
-                            URL Website Eksternal
-                        </label>
-
-                        <input type="url"
-                               id="tautan_eksternal"
-                               name="tautan_eksternal"
-                               class="form-control"
-                               value="{{ old('tautan_eksternal', $layanan->tautan_eksternal) }}"
-                               placeholder="https://...">
-                    </div>
-
-                    <div class="col-12">
-                        <label for="deskripsi_singkat" class="form-label fw-semibold">
-                            Deskripsi Singkat
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <textarea id="deskripsi_singkat"
-                                  name="deskripsi_singkat"
-                                  class="form-control"
-                                  rows="3"
-                                  required
-                                  placeholder="Tuliskan ringkasan layanan...">{{ old('deskripsi_singkat', $layanan->deskripsi_singkat) }}</textarea>
-                    </div>
-
-                </div>
+                    @foreach($units as $unit)
+                        <option value="{{ $unit->id }}"
+                            @selected(old('id_unit', $layanan->id_unit) == $unit->id)>
+                            {{ $unit->nama_unit }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
+
+            {{-- BARIS 2 --}}
+            <div class="col-md-6">
+                <label for="estimasi_waktu" class="form-label fw-semibold">
+                    Estimasi Waktu <span class="text-danger">*</span>
+                </label>
+
+                <input type="text"
+                       id="estimasi_waktu"
+                       name="estimasi_waktu"
+                       class="form-control"
+                       required
+                       value="{{ old('estimasi_waktu', $layanan->estimasi_waktu) }}"
+                       placeholder="Contoh: 3 Hari Kerja">
+            </div>
+
+            <div class="col-md-6">
+                <label for="tarif" class="form-label fw-semibold">
+                    Tarif
+                </label>
+
+                <input type="text"
+                       id="tarif"
+                       name="tarif"
+                       class="form-control"
+                       value="{{ old('tarif', $layanan->tarif) }}"
+                       placeholder="Contoh: Gratis">
+            </div>
+
+            {{-- BARIS 3 --}}
+            <div class="col-md-6">
+                <label for="jam_operasional" class="form-label fw-semibold">
+                    Jam Operasional
+                </label>
+
+                <input type="text"
+                       id="jam_operasional"
+                       name="jam_operasional"
+                       class="form-control"
+                       value="{{ old('jam_operasional', $layanan->jam_operasional) }}"
+                       placeholder="Senin–Jumat, 08.00–16.00">
+            </div>
+
+            <div class="col-md-6">
+                <label for="status" class="form-label fw-semibold">
+                    Status
+                </label>
+
+                <select name="status" id="status"
+                        class="form-select" required>
+                    <option value="aktif"
+                        @selected(old('status', $layanan->status ?: 'aktif') === 'aktif')>
+                        Aktif
+                    </option>
+
+                    <option value="nonaktif"
+                        @selected(old('status', $layanan->status) === 'nonaktif')>
+                        Nonaktif
+                    </option>
+                </select>
+            </div>
+
+            {{-- BARIS 4 --}}
+            <div class="col-md-6">
+                <label for="tautan_eksternal" class="form-label fw-semibold">
+                    URL Website Eksternal
+                </label>
+
+                <input type="url"
+                       id="tautan_eksternal"
+                       name="tautan_eksternal"
+                       class="form-control"
+                       value="{{ old('tautan_eksternal', $layanan->tautan_eksternal) }}"
+                       placeholder="https://...">
+            </div>
+
+            <div class="col-md-6">
+                <label for="link_wa" class="form-label fw-semibold">
+                    Link WhatsApp
+                </label>
+
+                <input type="tel"
+                       id="link_wa"
+                       name="link_wa"
+                       class="form-control"
+                       maxlength="20"
+                       value="{{ old('link_wa', $layanan->link_wa) }}"
+                       placeholder="Contoh: 6285117479099">
+
+                <small class="text-muted">
+                    Masukkan nomor WhatsApp dengan kode negara 62 tanpa tanda +.
+                </small>
+            </div>
+
+            {{-- DESKRIPSI --}}
+            <div class="col-12">
+                <label for="deskripsi_singkat" class="form-label fw-semibold">
+                    Deskripsi Singkat
+                    <span class="text-danger">*</span>
+                </label>
+
+                <textarea id="deskripsi_singkat"
+                          name="deskripsi_singkat"
+                          class="form-control"
+                          rows="3"
+                          required
+                          placeholder="Tuliskan ringkasan layanan...">{{ old('deskripsi_singkat', $layanan->deskripsi_singkat) }}</textarea>
+            </div>
+
         </div>
+
+    </div>
+</div>
+
 
         {{-- BAGIAN INFORMASI --}}
         <div class="card border-0 shadow-sm mb-4">

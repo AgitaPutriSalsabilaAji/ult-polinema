@@ -11,7 +11,7 @@
      aria-label="Navigasi utama">
     <div class="container-xl">
         <a class="navbar-brand ult-navbar__brand" href="{{ route('beranda') }}" aria-label="Beranda ULT Polinema">
-            <img src="{{ asset('images/logo polinema.png') }}" alt="Logo Politeknik Negeri Malang">
+            <img src="{{ asset('images/polinema-logo.png') }}" alt="Logo Politeknik Negeri Malang">
             <span>
                 <strong>UNIT LAYANAN TERPADU</strong>
                 <small>POLITEKNIK NEGERI MALANG</small>

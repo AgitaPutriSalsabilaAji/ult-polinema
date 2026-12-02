@@ -24,6 +24,7 @@ class Layanan extends Model
         'jam_operasional',
         'status',
         'tautan_eksternal',
+        'link_wa',
     ];
 
     /**

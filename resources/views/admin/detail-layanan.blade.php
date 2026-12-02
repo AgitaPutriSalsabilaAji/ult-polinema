@@ -100,6 +100,21 @@
                                 @endif
                             </td>
                         </tr>
+                        <tr>
+                            <th>Nomor WhatsApp</th>
+                            <td>
+                                @if($layanan->nomor_wa)
+                                    <a href="https://wa.me/{{ preg_replace('/\D/', '', $layanan->nomor_wa) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="external-link">
+                                        <i class="bi bi-whatsapp me-1"></i>
+                                        {{ $layanan->nomor_wa }}
+                                    </a>
+                                @else
+                                @endif
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
