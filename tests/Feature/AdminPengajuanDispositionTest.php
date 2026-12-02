@@ -81,6 +81,11 @@ class AdminPengajuanDispositionTest extends TestCase
         $adminUnit = $this->createAdmin('unit@example.com', 'admin_unit', 2);
         $this->createTestApplication(2, 'baru');
 
+        $this->actingAs($adminUlt, 'admin')
+            ->get(route('admin.pengajuan.index'))
+            ->assertOk()
+            ->assertSee('text-bg-danger me-3">1</span>', false);
+
         $response = $this->actingAs($adminUlt, 'admin')
             ->postJson(route('admin.pengajuan.disposisi', 1), [
                 'id_unit_tujuan' => 1,
@@ -104,6 +109,11 @@ class AdminPengajuanDispositionTest extends TestCase
             'id_pengajuan' => 1,
             'status_baru' => 'didisposisikan',
         ]);
+
+        $this->actingAs($adminUlt, 'admin')
+            ->get(route('admin.pengajuan.index'))
+            ->assertOk()
+            ->assertDontSee('text-bg-danger me-3">1</span>', false);
     }
 
     public function test_disposition_rejects_an_admin_from_another_unit_and_duplicate_disposition(): void
@@ -198,6 +208,73 @@ class AdminPengajuanDispositionTest extends TestCase
         ]);
     }
 
+    public function test_admin_ult_can_view_conversation_without_composer_while_admin_unit_can_reply(): void
+    {
+        $adminUlt = $this->createAdmin('ult@example.com', 'admin_ult', 1);
+        $adminUnit = $this->createAdmin('unit@example.com', 'admin_unit', 2);
+        $this->createTestApplication(2, 'diproses');
+
+        Schema::create('pesan_pengajuan', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('id_pengajuan');
+            $table->string('pengirim_tipe');
+            $table->unsignedBigInteger('id_pengirim');
+            $table->text('pesan');
+            $table->string('lampiran')->nullable();
+            $table->timestamp('dibuat_pada')->nullable();
+        });
+
+        DB::table('pesan_pengajuan')->insert([
+            [
+                'id_pengajuan' => 1,
+                'pengirim_tipe' => 'pemohon',
+                'id_pengirim' => 1,
+                'pesan' => 'Pertanyaan pemohon',
+                'dibuat_pada' => '2026-01-01 10:00:00',
+            ],
+            [
+                'id_pengajuan' => 1,
+                'pengirim_tipe' => 'admin',
+                'id_pengirim' => $adminUnit->id,
+                'pesan' => 'Jawaban dari unit',
+                'dibuat_pada' => '2026-01-01 11:00:00',
+            ],
+        ]);
+
+        $adminUltResponse = $this->actingAs($adminUlt, 'admin')
+            ->get(route('admin.pengajuan.show', 1))
+            ->assertOk()
+            ->assertSee('Pertanyaan pemohon')
+            ->assertSee('Jawaban dari unit')
+            ->assertSee('Pemohon')
+            ->assertSee('Petugas Unit')
+            ->assertSee('class="detail-card detail-conversation-card detail-conversation-card--admin-ult"', false)
+            ->assertDontSee('<form class="detail-chat-compose"', false)
+            ->assertDontSee('<div class="detail-chat-compose detail-chat-compose--readonly"', false)
+            ->assertDontSee('for="admin-chat-attachment"', false)
+            ->assertDontSee('PDF, JPG, PNG, DOC, DOCX')
+            ->assertDontSee('Kirim Pesan')
+            ->assertDontSee('Mode baca saja untuk Admin ULT.');
+
+        $this->actingAs($adminUnit, 'admin')
+            ->get(route('admin.pengajuan.show', 1))
+            ->assertOk()
+            ->assertSee('<textarea id="admin-chat-message"', false)
+            ->assertSee('for="admin-chat-attachment"', false)
+            ->assertSee('PDF, JPG, PNG, DOC, DOCX')
+            ->assertSee('Kirim Pesan');
+
+        $this->assertDatabaseHas('pesan_pengajuan', [
+            'id_pengajuan' => 1,
+            'pesan' => 'Pertanyaan pemohon',
+        ]);
+        $this->assertDatabaseHas('pesan_pengajuan', [
+            'id_pengajuan' => 1,
+            'pesan' => 'Jawaban dari unit',
+        ]);
+        $this->assertStringContainsString('Pertanyaan pemohon', $adminUltResponse->getContent());
+    }
+
     public function test_admin_from_another_unit_cannot_open_or_reject_a_ticket(): void
     {
         $adminUnitB = $this->createAdmin('b@example.com', 'admin_unit', 3);
@@ -215,6 +292,123 @@ class AdminPengajuanDispositionTest extends TestCase
             'id' => 1,
             'status' => 'didisposisikan',
         ]);
+    }
+
+    public function test_sidebar_counts_and_keeps_the_pengajuan_menu_open_for_admin_roles(): void
+    {
+        $adminUlt = $this->createAdmin('ult@example.com', 'admin_ult', 1);
+        $adminUnit = $this->createAdmin('unit@example.com', 'admin_unit', 2);
+
+        $this->createTestApplication(2, 'baru', 1);
+        $this->createTestApplication(3, 'diajukan', 2);
+        $this->createTestApplication(2, 'diajukan', 3);
+        $this->createTestApplication(2, 'didisposisikan', 4);
+        $this->createTestApplication(3, 'didisposisikan', 5);
+        $this->createTestApplication(2, 'diproses', 6);
+        $this->createTestApplication(3, 'diproses', 7);
+        $this->createTestApplication(2, 'diproses', 8);
+        $this->createTestApplication(2, 'selesai', 9);
+
+        $this->insertDisposition(3, $adminUlt->id, $adminUnit->id, 2);
+        $this->insertDisposition(4, $adminUlt->id, $adminUnit->id, 2);
+        $this->insertDisposition(5, $adminUlt->id, $this->createAdmin(
+            'other-unit@example.com',
+            'admin_unit',
+            3
+        )->id, 3);
+
+        $adminUltResponse = $this->actingAs($adminUlt, 'admin')
+            ->get(route('admin.pengajuan.index', ['tab' => 'diproses']));
+
+        $adminUltResponse->assertOk()
+            ->assertSee('class="nav-item menu-open"', false)
+            ->assertSee('aria-expanded="true"', false)
+            ->assertSee('text-bg-danger me-3">2</span>', false)
+            ->assertSee('text-bg-danger me-3">3</span>', false);
+        preg_match(
+            '/<a href="[^"]*tab=selesai[^"]*"[^>]*>.*?<\/a>/s',
+            $adminUltResponse->getContent(),
+            $selesaiMenuLink
+        );
+        $this->assertNotEmpty($selesaiMenuLink);
+        $this->assertStringNotContainsString('nav-badge', $selesaiMenuLink[0]);
+
+        $adminUnitResponse = $this->actingAs($adminUnit, 'admin')
+            ->get(route('admin.pengajuan.index', ['tab' => 'masuk']));
+
+        $adminUnitResponse->assertOk()
+            ->assertSee('class="nav-item menu-open"', false)
+            ->assertSee('aria-expanded="true"', false)
+            ->assertSee('text-bg-danger me-3">1</span>', false)
+            ->assertSee('text-bg-danger me-3">2</span>', false);
+    }
+
+    public function test_unread_filter_counts_unique_conversations_only_for_relevant_units(): void
+    {
+        $adminUlt = $this->createAdmin('ult@example.com', 'admin_ult', 1);
+        $adminUnit = $this->createAdmin('unit@example.com', 'admin_unit', 2);
+        $otherUnitAdmin = $this->createAdmin('other-unit@example.com', 'admin_unit', 3);
+
+        $this->createTestApplication(2, 'diproses', 1);
+        $this->createTestApplication(2, 'diproses', 2);
+        $this->createTestApplication(3, 'diproses', 3);
+
+        Schema::create('pesan_pengajuan', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('id_pengajuan');
+            $table->string('pengirim_tipe');
+            $table->unsignedBigInteger('id_pengirim');
+            $table->text('pesan');
+            $table->string('lampiran')->nullable();
+            $table->timestamp('dibuat_pada')->nullable();
+        });
+
+        Schema::create('pesan_pengajuan_baca', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('id_pengajuan');
+            $table->unsignedBigInteger('id_admin');
+            $table->unsignedBigInteger('dibaca_sampai_pesan_id')->nullable();
+            $table->timestamp('dibaca_sampai')->nullable();
+        });
+
+        $firstMessageId = $this->insertIncomingMessage(1);
+        $lastReadMessageId = $this->insertIncomingMessage(1);
+        $this->insertIncomingMessage(2);
+        $this->insertIncomingMessage(2);
+        $this->insertIncomingMessage(3);
+
+        DB::table('pesan_pengajuan_baca')->insert([
+            'id_pengajuan' => 1,
+            'id_admin' => $adminUnit->id,
+            'dibaca_sampai_pesan_id' => $lastReadMessageId,
+        ]);
+        $this->insertDisposition(1, $adminUlt->id, $adminUnit->id, 2);
+        $this->insertDisposition(2, $adminUlt->id, $adminUnit->id, 2);
+        $this->insertDisposition(3, $adminUlt->id, $otherUnitAdmin->id, 3);
+
+        $this->assertGreaterThan($firstMessageId, $lastReadMessageId);
+
+        $adminUnitUnreadResponse = $this->actingAs($adminUnit, 'admin')
+            ->get(route('admin.pengajuan.index', ['tab' => 'diproses', 'unread' => 1]))
+            ->assertOk();
+
+        $adminUnitUnreadResponse
+            ->assertSee('Belum Dibaca')
+            ->assertSee('class="pengajuan-message-filter__badge">1</span>', false)
+            ->assertSee('ULT-2026-000002')
+            ->assertDontSee('ULT-2026-000003');
+        preg_match(
+            '/<a class="pengajuan-message-filter[^"]*"[^>]*>.*?Semua Pesan.*?<\/a>/s',
+            $adminUnitUnreadResponse->getContent(),
+            $allMessagesFilter
+        );
+        $this->assertNotEmpty($allMessagesFilter);
+        $this->assertStringNotContainsString('pengajuan-message-filter__badge', $allMessagesFilter[0]);
+
+        $this->actingAs($adminUlt, 'admin')
+            ->get(route('admin.pengajuan.index', ['tab' => 'diproses', 'unread' => 1]))
+            ->assertOk()
+            ->assertSee('class="pengajuan-message-filter__badge">2</span>', false);
     }
 
     public function test_destination_unit_admin_can_reject_without_a_reason_and_terminal_status_cannot_change(): void
@@ -257,6 +451,31 @@ class AdminPengajuanDispositionTest extends TestCase
         $this->assertDatabaseHas('pengajuan', [
             'id' => 1,
             'status' => 'diproses',
+        ]);
+    }
+
+    private function insertDisposition(
+        int $applicationId,
+        int $senderAdminId,
+        int $targetAdminId,
+        int $targetUnitId
+    ): void {
+        DB::table('disposisi_pengajuan')->insert([
+            'id_pengajuan' => $applicationId,
+            'id_unit_tujuan' => $targetUnitId,
+            'id_admin_pengirim' => $senderAdminId,
+            'id_admin_tujuan' => $targetAdminId,
+            'status_disposisi' => 'dikirim',
+        ]);
+    }
+
+    private function insertIncomingMessage(int $applicationId): int
+    {
+        return DB::table('pesan_pengajuan')->insertGetId([
+            'id_pengajuan' => $applicationId,
+            'pengirim_tipe' => 'pemohon',
+            'id_pengirim' => 1,
+            'pesan' => 'Pesan masuk',
         ]);
     }
 

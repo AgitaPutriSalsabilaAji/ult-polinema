@@ -12,17 +12,116 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const textarea = document.getElementById('admin-chat-message');
-    if (!textarea) {
+    if (textarea) {
+        const resizeTextarea = function () {
+            textarea.style.height = '34px';
+            textarea.style.height = Math.min(textarea.scrollHeight, 140) + 'px';
+        };
+
+        textarea.addEventListener('input', resizeTextarea);
+        resizeTextarea();
+    }
+
+    const attachmentInput = document.getElementById('admin-chat-attachment');
+    const attachmentPreview = document.getElementById('admin-chat-attachment-preview');
+    const attachmentName = document.querySelector('[data-chat-attachment-name]');
+    const attachmentDetails = document.querySelector('[data-chat-attachment-details]');
+    const attachmentInfoButton = document.querySelector('[data-chat-attachment-open]');
+    const removeAttachmentButton = document.querySelector('[data-chat-attachment-remove]');
+    const previewModalTitle = document.getElementById('admin-chat-attachment-modal-title');
+    const previewModalContent = document.querySelector('[data-chat-attachment-modal-content]');
+
+    if (!attachmentInput || !attachmentPreview || !attachmentName || !attachmentDetails
+        || !attachmentInfoButton || !removeAttachmentButton || !previewModalTitle || !previewModalContent) {
         return;
     }
 
-    const resizeTextarea = function () {
-        textarea.style.height = '34px';
-        textarea.style.height = Math.min(textarea.scrollHeight, 140) + 'px';
+    let previewObjectUrl = null;
+
+    const clearAttachmentPreview = function (resetInput) {
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = null;
+        }
+
+        if (resetInput) {
+            attachmentInput.value = '';
+        }
+
+        attachmentName.textContent = '';
+        attachmentDetails.textContent = '';
+        attachmentPreview.classList.add('d-none');
     };
 
-    textarea.addEventListener('input', resizeTextarea);
-    resizeTextarea();
+    attachmentInput.addEventListener('change', function () {
+        const file = attachmentInput.files && attachmentInput.files[0];
+        clearAttachmentPreview(false);
+
+        if (!file) {
+            return;
+        }
+
+        previewObjectUrl = URL.createObjectURL(file);
+        const extension = file.name.includes('.')
+            ? file.name.split('.').pop().toLowerCase()
+            : '';
+        const mimeTypeByExtension = {
+            pdf: 'application/pdf',
+            jpg: 'image/jpeg',
+            jpeg: 'image/jpeg',
+            png: 'image/png',
+            doc: 'application/msword',
+            docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        };
+        const fileType = file.type || mimeTypeByExtension[extension] || 'application/octet-stream';
+        const fileSize = file.size < 1024 * 1024
+            ? `${(file.size / 1024).toFixed(1)} KB`
+            : `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+        attachmentName.textContent = file.name;
+        attachmentDetails.textContent = `${fileType} · ${fileSize}`;
+        attachmentInfoButton.dataset.fileType = fileType;
+        attachmentInfoButton.dataset.fileExtension = extension;
+        attachmentInfoButton.dataset.fileName = file.name;
+
+        attachmentPreview.classList.remove('d-none');
+    });
+
+    attachmentInfoButton.addEventListener('click', function () {
+        const fileType = attachmentInfoButton.dataset.fileType;
+        const fileExtension = attachmentInfoButton.dataset.fileExtension;
+        const fileName = attachmentInfoButton.dataset.fileName;
+        previewModalTitle.textContent = `Pratinjau: ${fileName}`;
+        previewModalContent.replaceChildren();
+
+        if (fileType === 'application/pdf' || fileExtension === 'pdf') {
+            const pdfPreview = document.createElement('iframe');
+            pdfPreview.className = 'detail-chat-preview-pdf';
+            pdfPreview.src = previewObjectUrl;
+            pdfPreview.title = `Pratinjau ${fileName}`;
+            previewModalContent.append(pdfPreview);
+        } else if (['image/jpeg', 'image/png'].includes(fileType) || ['jpg', 'jpeg', 'png'].includes(fileExtension)) {
+            const imagePreview = document.createElement('img');
+            imagePreview.className = 'detail-chat-preview-image';
+            imagePreview.src = previewObjectUrl;
+            imagePreview.alt = `Pratinjau ${fileName}`;
+            previewModalContent.append(imagePreview);
+        } else {
+            const documentMessage = document.createElement('p');
+            documentMessage.className = 'mb-2 text-muted';
+            documentMessage.textContent = 'Pratinjau inline tidak tersedia untuk format ini. Unduh file untuk memeriksanya.';
+
+            const downloadLink = document.createElement('a');
+            downloadLink.className = 'btn btn-outline-primary';
+            downloadLink.href = previewObjectUrl;
+            downloadLink.download = fileName;
+            downloadLink.textContent = 'Unduh lampiran';
+            previewModalContent.append(documentMessage, downloadLink);
+        }
+    });
+
+    removeAttachmentButton.addEventListener('click', function () {
+        clearAttachmentPreview(true);
+    });
 });
 </script>
 @stop
@@ -107,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </div>
                 </section>
 
-                <section class="detail-card detail-conversation-card" id="komunikasi">
+                <section class="detail-card detail-conversation-card {{ auth('admin')->user()?->peran === 'admin_ult' ? 'detail-conversation-card--admin-ult' : '' }}" id="komunikasi">
                     <div class="detail-card-heading detail-conversation-heading">
                         <div>
                             <h2>Komunikasi Pengajuan</h2>
@@ -142,28 +241,52 @@ document.addEventListener('DOMContentLoaded', function () {
                             @endforeach
                         </div>
                     @endif
-                    @if(auth('admin')->user()?->peran === 'admin_unit' && $pengajuan->status === 'diproses')
+                    @if (auth('admin')->user()?->peran === 'admin_unit' && $pengajuan->status === 'diproses')
                         <form class="detail-chat-compose" method="POST" action="{{ route('admin.pengajuan.pesan.store', $pengajuan) }}" enctype="multipart/form-data">
                             @csrf
                             <textarea id="admin-chat-message" name="pesan" class="form-control" rows="1" maxlength="5000" placeholder="Tulis pesan kepada pemohon..."></textarea>
-                            <label class="btn detail-chat-attach" for="admin-chat-attachment" title="Lampirkan file">
-                                <i class="bi bi-paperclip" aria-hidden="true"></i>
-                            </label>
-                            <input id="admin-chat-attachment" class="d-none" type="file" name="lampiran" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-                            <button type="submit" class="btn btn-primary detail-chat-send">
-                                <i class="bi bi-send" aria-hidden="true"></i> Kirim Pesan
-                            </button>
+                            <div id="admin-chat-attachment-preview" class="detail-chat-attachment-preview d-none" aria-live="polite">
+                                <button type="button" class="detail-chat-attachment-preview__open" data-chat-attachment-open data-bs-toggle="modal" data-bs-target="#admin-chat-attachment-modal" aria-label="Buka pratinjau lampiran">
+                                    <strong data-chat-attachment-name></strong>
+                                    <span data-chat-attachment-details></span>
+                                </button>
+                                <button type="button" class="detail-chat-attachment-preview__remove" data-chat-attachment-remove title="Hapus lampiran" aria-label="Hapus lampiran">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="detail-chat-compose__actions">
+                                <div class="detail-chat-compose__attachment-group">
+                                    <label class="btn detail-chat-attach" for="admin-chat-attachment" title="Lampirkan file">
+                                        <i class="bi bi-paperclip" aria-hidden="true"></i>
+                                        <span>Lampirkan File</span>
+                                    </label>
+                                    <input id="admin-chat-attachment" class="d-none" type="file" name="lampiran" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                    <small class="detail-chat-file-types">PDF, JPG, PNG, DOC, DOCX; maks. 5 MB.</small>
+                                </div>
+                                <button type="submit" class="btn btn-primary detail-chat-send">
+                                    <i class="bi bi-send" aria-hidden="true"></i> Kirim Pesan
+                                </button>
+                            </div>
+                            <div class="modal fade" id="admin-chat-attachment-modal" tabindex="-1" aria-labelledby="admin-chat-attachment-modal-title" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="admin-chat-attachment-modal-title">Pratinjau lampiran</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                                        </div>
+                                        <div class="modal-body" data-chat-attachment-modal-content></div>
+                                    </div>
+                                </div>
+                            </div>
                         </form>
-                    @else
+                    @elseif (auth('admin')->user()?->peran !== 'admin_ult')
                         <div class="detail-chat-compose detail-chat-compose--readonly" aria-label="Percakapan hanya dapat dibaca">
                             <input type="text" class="form-control" placeholder="Percakapan hanya dapat dibaca" disabled>
                         </div>
                     @endif
-                    <small class="detail-chat-note">
-                        {{ auth('admin')->user()?->peran === 'admin_ult'
-                            ? 'Mode baca saja untuk Admin ULT.'
-                            : ($pengajuan->isTerminal() ? 'Tiket terminal. Riwayat komunikasi hanya dapat dibaca.' : 'Pesan dan lampiran dikirim kepada pemohon.') }}
-                    </small>
+                    @if (auth('admin')->user()?->peran !== 'admin_ult' && $pengajuan->isTerminal())
+                        <small class="detail-chat-note">Tiket terminal. Riwayat komunikasi hanya dapat dibaca.</small>
+                    @endif
                 </section>
             </div>
 
@@ -279,6 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
     .detail-chat-empty strong { color: #64748b; font-size: var(--admin-font-size-secondary); font-weight: 400; }
     .detail-chat-empty span { font-size: var(--admin-font-size-secondary); font-weight: 400; }
     .detail-chat-history { display: flex; max-height: 260px; overflow-y: auto; flex-direction: column; gap: 9px; padding: 12px 0; }
+    .detail-conversation-card--admin-ult .detail-chat-history { max-height: 330px; }
     .detail-chat-message { max-width: 82%; padding: 9px 11px; border-radius: 8px; }
     .detail-chat-message--incoming { align-self: flex-start; background: #f1f5f9; }
     .detail-chat-message--outgoing { align-self: flex-end; background: #e0f2fe; }
@@ -286,9 +410,22 @@ document.addEventListener('DOMContentLoaded', function () {
     .detail-chat-message-meta strong { color: #315a91; }
     .detail-chat-message p { margin: 0; color: #475569; font-size: var(--admin-font-size-secondary); font-weight: 400; line-height: 1.45; white-space: pre-wrap; }
     .detail-chat-compose { display: flex; align-items: stretch; gap: 8px; padding-top: 11px; border-top: 1px solid #edf1f5; }
-    .detail-chat-compose textarea { min-width: 0; flex: 1; min-height: 34px; height: 34px; max-height: 140px; resize: none; overflow-y: auto; background: #f8fafc; font-size: var(--admin-font-size-primary); font-weight: 400; line-height: 1.45; }
+    .detail-chat-compose:not(.detail-chat-compose--readonly) { flex-direction: column; }
+    .detail-chat-compose textarea { width: 100%; min-width: 0; flex: 0 0 auto; min-height: 34px; height: 34px; max-height: 140px; resize: none; overflow-y: auto; background: #f8fafc; font-size: var(--admin-font-size-primary); font-weight: 400; line-height: 1.45; }
     .detail-chat-compose .btn { min-width: 92px; align-self: stretch; font-size: var(--admin-font-size-primary); font-weight: 600; }
-    .detail-chat-compose .detail-chat-attach { display: grid; min-width: 34px; width: 34px; padding: 0; place-items: center; border: 1px solid #dbe3ee; background: #fff; color: #64748b; cursor: pointer; }
+    .detail-chat-compose__actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .detail-chat-compose__actions .btn { height: 34px; align-self: center; }
+    .detail-chat-compose .detail-chat-send { min-width: 124px; }
+    .detail-chat-compose__attachment-group { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+    .detail-chat-compose .detail-chat-attach { display: inline-flex; min-width: 0; width: auto; padding: 0 10px; align-items: center; justify-content: center; gap: 7px; border: 1px solid #dbe3ee; background: #fff; color: #64748b; cursor: pointer; white-space: nowrap; }
+    .detail-chat-file-types { color: #94a3b8; font-size: var(--admin-font-size-secondary); font-weight: 400; }
+    .detail-chat-attachment-preview { position: relative; min-width: 0; padding: 9px 40px 9px 10px; border: 1px solid #dbe3ee; border-radius: 6px; background: #f8fafc; }
+    .detail-chat-attachment-preview__open { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; padding: 0; border: 0; background: transparent; color: #334155; text-align: left; }
+    .detail-chat-attachment-preview__open strong { max-width: 100%; overflow: hidden; font-size: var(--admin-font-size-primary); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .detail-chat-attachment-preview__open span { color: #94a3b8; font-size: var(--admin-font-size-secondary); }
+    .detail-chat-attachment-preview__remove { position: absolute; top: 7px; right: 7px; display: grid; width: 26px; height: 26px; padding: 0; place-items: center; border: 1px solid #dbe3ee; border-radius: 4px; background: #fff; color: #64748b; }
+    .detail-chat-preview-pdf { width: 100%; height: 70vh; border: 0; }
+    .detail-chat-preview-image { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; object-fit: contain; }
     .detail-chat-compose--readonly { align-items: center; }
     .detail-chat-compose--readonly .form-control { width: 100%; }
     .detail-chat-attachment { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; color: #2563eb; font-size: var(--admin-font-size-secondary); }
@@ -318,8 +455,8 @@ document.addEventListener('DOMContentLoaded', function () {
         .detail-request-grid { grid-template-columns: 1fr; }
         .detail-field-wide { grid-column: auto; }
         .detail-chat-compose { align-items: stretch; }
-        .detail-chat-compose textarea { min-width: 0; flex: 1; }
-        .detail-chat-compose .detail-chat-send { width: 92px; flex: 0 0 92px; }
+        .detail-chat-compose textarea { min-width: 0; flex: 0 0 auto; }
+        .detail-chat-compose__actions .detail-chat-send { width: auto; flex: 0 0 auto; }
         .detail-sidebar-column { position: static; }
     }
 </style>

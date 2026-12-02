@@ -8,6 +8,7 @@ use App\Models\DisposisiPengajuan;
 use App\Models\Pengajuan;
 use App\Models\RiwayatPengajuan;
 use App\Models\Unit;
+use App\Support\AdminSidebarNotifications;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Schema;
 
 class PengajuanController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, AdminSidebarNotifications $sidebarNotifications)
     {
         $adminLogin = auth('admin')->user();
 
@@ -140,42 +141,8 @@ class PengajuanController extends Controller
 
         $unreadApplicationIds = collect();
         $unreadCount = 0;
-
-        if ($state === 'diproses'
-            && Schema::hasTable('pesan_pengajuan')
-            && Schema::hasTable('pesan_pengajuan_baca')) {
-            $readRows = DB::table('pesan_pengajuan_baca')->get();
-            $readRowsByApplicationAndAdmin = $readRows
-                ->groupBy(fn ($row) => $row->id_pengajuan.'-'.$row->id_admin);
-
-            $incomingMessages = DB::table('pesan_pengajuan')
-                ->where('pengirim_tipe', 'pemohon')
-                ->orderBy('id')
-                ->get(['id', 'id_pengajuan']);
-
-            $unreadApplicationIds = $incomingMessages
-                ->groupBy('id_pengajuan')
-                ->filter(function ($messages, $pengajuanId) use ($readRowsByApplicationAndAdmin, $adminLogin) {
-                    $responsibleAdminId = $adminLogin->peran === 'admin_unit'
-                        ? $adminLogin->id
-                        : DB::table('disposisi_pengajuan')
-                            ->where('id_pengajuan', $pengajuanId)
-                            ->where('status_disposisi', 'dikirim')
-                            ->value('id_admin_tujuan');
-
-                    $readRow = $responsibleAdminId
-                        ? $readRowsByApplicationAndAdmin
-                            ->get($pengajuanId.'-'.$responsibleAdminId)
-                            ?->sortByDesc('dibaca_sampai_pesan_id')
-                            ->first()
-                        : null;
-                    $lastMessageId = (int) $messages->last()->id;
-
-                    return ! $readRow
-                        || (int) ($readRow->dibaca_sampai_pesan_id ?? 0) < $lastMessageId;
-                })
-                ->keys();
-
+        if ($state === 'diproses') {
+            $unreadApplicationIds = $sidebarNotifications->unreadApplicationIds($adminLogin);
             $unreadCount = $unreadApplicationIds->count();
 
             if ($request->boolean('unread')) {
