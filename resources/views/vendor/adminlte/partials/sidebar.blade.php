@@ -3,6 +3,51 @@
     $sidebarTheme = config('adminlte.sidebar_theme', 'dark');
     $sidebarClasses = config('adminlte.classes_sidebar', 'bg-body-secondary shadow');
     $admin = auth('admin')->user();
+    $sidebarNotificationCounts = $sidebarNotificationCounts ?? [];
+    $isPengajuanArea = request()->is('admin/pengajuan*');
+    $isPengajuanIndex = request()->is('admin/pengajuan');
+    $pengajuanTab = request()->query('tab', 'masuk');
+
+    if (! in_array($pengajuanTab, ['masuk', 'diproses', 'selesai'], true)) {
+        $pengajuanTab = 'masuk';
+    }
+
+    foreach ($items as &$menuItem) {
+        if (($menuItem['text'] ?? null) !== 'Data Pengajuan') {
+            continue;
+        }
+
+        $menuItem['active'] = $isPengajuanArea;
+
+        foreach ($menuItem['submenu'] as &$submenuItem) {
+            $tabByMenuText = [
+                'Pengajuan Masuk' => 'masuk',
+                'Diproses' => 'diproses',
+                'Selesai' => 'selesai',
+            ];
+            $tab = $tabByMenuText[$submenuItem['text'] ?? ''] ?? null;
+            $submenuItem['active'] = $isPengajuanIndex
+                && $tab !== null
+                && $pengajuanTab === $tab;
+
+            if ($tab === 'masuk' || $tab === 'diproses') {
+                $count = (int) ($sidebarNotificationCounts[$tab] ?? 0);
+
+                if ($count > 0) {
+                    $submenuItem['label'] = $count > 99 ? '99+' : $count;
+                    $submenuItem['label_color'] = 'danger';
+                } else {
+                    unset($submenuItem['label'], $submenuItem['label_color']);
+                }
+            } else {
+                unset($submenuItem['label'], $submenuItem['label_color']);
+            }
+        }
+
+        unset($submenuItem);
+    }
+
+    unset($menuItem);
 @endphp
 <style>
     .app-sidebar {
@@ -23,13 +68,45 @@
         background: #172b4d;
     }
     .app-sidebar .nav-treeview .nav-link {
-        padding-left: 2.25rem;
+        padding-left: 9px;
         color: #dbe7f5;
     }
     .app-sidebar .nav-treeview .nav-link.active,
     .app-sidebar .nav-treeview .nav-link:hover {
         background: #2563eb;
         color: #fff;
+    }
+    .app-sidebar .nav-treeview > .nav-item > .nav-link {
+        display: flex;
+        align-items: center;
+    }
+    .app-sidebar .nav-treeview > .nav-item > .nav-link > .nav-icon {
+        flex: 0 0 14px;
+        width: 14px;
+        margin-right: 7px;
+        font-size: .55rem;
+    }
+    .app-sidebar .nav-treeview > .nav-item > .nav-link > p {
+        display: flex;
+        flex: 1 1 0%;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-width: 0;
+    }
+    .app-sidebar .nav-badge {
+        min-width: 1.35rem;
+        padding: .2rem .4rem;
+        font-size: .7rem;
+        line-height: 1;
+        text-align: center;
+    }
+    .app-sidebar .nav-treeview > .nav-item > .nav-link > p > .nav-badge {
+        position: static;
+        flex: 0 0 auto;
+        margin-left: auto;
+        margin-right: 0 !important;
+        transform: none;
     }
 </style>
 <aside class="app-sidebar {{ $sidebarClasses }}" @if ($sidebarTheme === 'dark') data-bs-theme="dark" @endif>
