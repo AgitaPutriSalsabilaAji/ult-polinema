@@ -42,12 +42,12 @@
             <nav class="faq-categories" aria-label="Filter kategori FAQ">
                 <a class="faq-category {{ $selectedCategory === null ? 'is-active' : '' }}"
                    href="{{ route('faq.index', array_filter(['search' => $search ?: null])) }}"
-                   @if ($selectedCategory === null) aria-current="true" @endif>Semua</a>
+                   @if ($selectedCategory === null) aria-current="true" @endif>Semua ({{ $faqCount }})</a>
                 @foreach ($categories as $category)
                     <a class="faq-category {{ $selectedCategory === $category->id ? 'is-active' : '' }}"
                        href="{{ route('faq.index', array_filter(['search' => $search ?: null, 'kategori' => $category->id])) }}"
                        @if ($selectedCategory === $category->id) aria-current="true" @endif>
-                        {{ $category->nama_unit }}
+                        {{ $category->nama_unit }} ({{ $category->faqs_count }})
                     </a>
                 @endforeach
             </nav>
@@ -93,6 +93,34 @@
                     @endforelse
                 </div>
             </section>
+
+            @if ($faqs->hasPages())
+                <nav class="pagination" aria-label="Navigasi halaman FAQ">
+                    <div>
+                        @if ($faqs->onFirstPage())
+                            <span class="page-button disabled">‹ Sebelumnya</span>
+                        @else
+                            <a class="page-button" href="{{ $faqs->previousPageUrl() }}">‹ Sebelumnya</a>
+                        @endif
+                    </div>
+                    <div class="page-numbers">
+                        @foreach ($faqs->getUrlRange(1, $faqs->lastPage()) as $page => $url)
+                            <a href="{{ $url }}"
+                               class="{{ $faqs->currentPage() === $page ? 'active' : '' }}"
+                               @if ($faqs->currentPage() === $page) aria-current="page" @endif>
+                                {{ $page }}
+                            </a>
+                        @endforeach
+                    </div>
+                    <div>
+                        @if ($faqs->hasMorePages())
+                            <a class="page-button" href="{{ $faqs->nextPageUrl() }}">› Selanjutnya</a>
+                        @else
+                            <span class="page-button disabled">› Selanjutnya</span>
+                        @endif
+                    </div>
+                </nav>
+            @endif
         </div>
     </section>
 

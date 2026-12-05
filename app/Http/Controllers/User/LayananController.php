@@ -305,6 +305,7 @@ class LayananController extends Controller
         $faqs = Faq::query()
             ->where('status', 'aktif')
             ->orderBy('id')
+            ->limit(5)
             ->get();
 
         return view('user.beranda', compact(
