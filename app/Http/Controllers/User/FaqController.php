@@ -7,6 +7,7 @@ use App\Models\Faq;
 use App\Models\Unit;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -14,12 +15,19 @@ class FaqController extends Controller
 {
     public function index(Request $request): View
     {
+        $faqCount = Faq::query()
+            ->where('status', 'aktif')
+            ->count();
         $categories = Unit::query()
-            ->whereIn('id', Faq::query()
-                ->select('id_unit')
-                ->where('status', 'aktif'))
+            ->join('faq', function (JoinClause $join): void {
+                $join->on('faq.id_unit', '=', 'unit.id')
+                    ->where('faq.status', 'aktif');
+            })
+            ->select('unit.id', 'unit.nama_unit')
+            ->selectRaw('COUNT(faq.id) as faqs_count')
+            ->groupBy('unit.id', 'unit.nama_unit')
             ->orderBy('nama_unit')
-            ->get(['id', 'nama_unit']);
+            ->get();
         $categoryIds = $categories->modelKeys();
 
         $validated = $request->validate([
@@ -42,9 +50,11 @@ class FaqController extends Controller
                 $query->where('id_unit', $selectedCategory);
             })
             ->orderBy('id')
-            ->get();
+            ->paginate(6)
+            ->withQueryString();
 
         return view('user.faq', [
+            'faqCount' => $faqCount,
             'faqs' => $faqs,
             'categories' => $categories,
             'search' => $search,
