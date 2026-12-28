@@ -220,8 +220,8 @@
 
     {{-- Pagination --}}
     @if ($faqs->hasPages())
-        <div class="d-flex justify-content-end mt-3">
-            {{ $faqs->withQueryString()->links() }}
+        <div class="mt-3">
+            {{ $faqs->withQueryString()->links('pagination::bootstrap-5') }}
         </div>
     @endif
 </div>
